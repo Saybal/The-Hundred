@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+:root {
+  --border: #262626;
+  --font-heading: Montserrat, sans-serif;
+  --card: #111113;
+  --primary-foreground: #ffffff;
+  --muted: #17171a;
+  --foreground: #f8fafc;
+  --secondary: #17171a;
+  --muted-foreground: #a3a3a3;
+  --input: #262626;
+  --radius: 0.75rem;
+  --secondary-foreground: #f8fafc;
+  --accent: #1e293b;
+  --tertiary: #6366f1;
+  --card-foreground: #f8fafc;
+  --background: #0a0a0b;
+  --font-sans: Inter, sans-serif;
+  --ring: #3b82f6;
+  --primary: #3b82f6;
+  --destructive: #ef4444;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-tertiary: var(--tertiary);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-destructive: var(--destructive);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --font-family-sans: var(--font-sans);
+  --font-family-heading: var(--font-heading);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.scrollbar-hide::-webkit-scrollbar { display: none; }
+.scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
