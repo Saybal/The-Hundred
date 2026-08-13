@@ -28,6 +28,7 @@ router.get("/movies/:movieId/ratings/me", requireAuth, ratingController.myRating
 /* ---------------------- Nested: subtitles for a movie --------------------- */
 router.get("/movies/:movieId/subtitles", subtitleController.listForMovie);
 router.post("/movies/:movieId/subtitles", requireAdminUser, subtitleController.create);
+router.get("/subtitles/:id/file", subtitleController.streamFile);  
 router.delete("/subtitles/:id", requireAdminUser, subtitleController.remove);
 
 /* ----------------------- Nested: trailers for a movie ---------------------- */
@@ -38,6 +39,7 @@ router.delete("/trailers/:id", requireAdminUser, trailerController.remove);
 /* ---------------------- Nested: downloads for a movie ---------------------- */
 router.get("/movies/:movieId/downloads", downloadController.listForMovie);
 router.post("/movies/:movieId/downloads", requireAdminUser, downloadController.create);
+router.get("/downloads/:id/file", downloadController.streamFile);  
 router.delete("/downloads/:id", requireAdminUser, downloadController.remove);
 
 module.exports = router;

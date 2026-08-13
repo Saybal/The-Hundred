@@ -47,6 +47,13 @@ async function withAverageRating(movie) {
   return plain;
 }
 
+async function resolveNameToId(Model, name) {
+  const trimmed = (name ?? "").toString().trim();
+  if (!trimmed) return null;
+  const [row] = await Model.findOrCreate({ where: { name: trimmed } });
+  return row.id;
+}
+
 /**
  * Links a movie to categories/moods/directors/producers (plain many-to-many)
  * and cast (many-to-many with the character_name attribute), all in one
@@ -232,9 +239,32 @@ const createMovie = asyncHandler(async (req, res) => {
   const errors = validateMoviePayload(req.body);
   if (errors.length) return res.status(400).json({ message: "Validation failed.", errors });
 
+  // const {
+  //   title, synopsis, release_year, duration_minutes, imdb_rating, tmdb_rating,
+  //   poster_url, backdrop_url, industry_id, region_id,
+  // } = req.body;
+
+  // const slug = slugify(title);
+  // const existingSlug = await Movie.findOne({ where: { slug } });
+  // if (existingSlug) {
+  //   return res.status(409).json({ message: "A movie with this title already exists." });
+  // }
+
+  // const movie = await Movie.create({
+  //   title, slug, synopsis,
+  //   release_year: release_year || null,
+  //   duration_minutes: duration_minutes || null,
+  //   imdb_rating: imdb_rating || null,
+  //   tmdb_rating: tmdb_rating || null,
+  //   poster_url: poster_url || null,
+  //   backdrop_url: backdrop_url || null,
+  //   industry_id: industry_id || null,
+  //   region_id: region_id || null,
+  // });
+
   const {
     title, synopsis, release_year, duration_minutes, imdb_rating, tmdb_rating,
-    poster_url, backdrop_url, industry_id, region_id,
+    poster_url, backdrop_url, industry, region,
   } = req.body;
 
   const slug = slugify(title);
@@ -242,6 +272,9 @@ const createMovie = asyncHandler(async (req, res) => {
   if (existingSlug) {
     return res.status(409).json({ message: "A movie with this title already exists." });
   }
+
+  const industry_id = await resolveNameToId(Industry, industry);
+  const region_id = await resolveNameToId(Region, region);
 
   const movie = await Movie.create({
     title, slug, synopsis,
@@ -251,8 +284,8 @@ const createMovie = asyncHandler(async (req, res) => {
     tmdb_rating: tmdb_rating || null,
     poster_url: poster_url || null,
     backdrop_url: backdrop_url || null,
-    industry_id: industry_id || null,
-    region_id: region_id || null,
+    industry_id,
+    region_id,
   });
 
   await syncRelations(movie, req.body);
@@ -269,18 +302,36 @@ const updateMovie = asyncHandler(async (req, res) => {
   const errors = validateMoviePayload(req.body, { partial: true });
   if (errors.length) return res.status(400).json({ message: "Validation failed.", errors });
 
+//   const {
+//   categoryIds, moodIds, directorIds, producerIds, cast, subtitles, downloads,
+//   title, ...rest
+// } = req.body;
+
+//   const updates = { ...rest };
+//   if (title) {
+//     updates.title = title;
+//     updates.slug = slugify(title);
+//   }
+//   // Normalize empty strings to null for numeric/optional fields.
+//   ["release_year", "duration_minutes", "imdb_rating", "tmdb_rating", "industry_id", "region_id", "poster_url", "backdrop_url", "synopsis"].forEach((f) => {
+//     if (updates[f] === "") updates[f] = null;
+//   });
+
+  //   await movie.update(updates);
   const {
-  categoryIds, moodIds, directorIds, producerIds, cast, subtitles, downloads,
-  title, ...rest
-} = req.body;
+    categoryIds, moodIds, directorIds, producerIds, cast, subtitles, downloads,
+    industry, region, title, ...rest
+  } = req.body;
 
   const updates = { ...rest };
   if (title) {
     updates.title = title;
     updates.slug = slugify(title);
   }
-  // Normalize empty strings to null for numeric/optional fields.
-  ["release_year", "duration_minutes", "imdb_rating", "tmdb_rating", "industry_id", "region_id", "poster_url", "backdrop_url", "synopsis"].forEach((f) => {
+  if (industry !== undefined) updates.industry_id = await resolveNameToId(Industry, industry);
+  if (region !== undefined) updates.region_id = await resolveNameToId(Region, region);
+  // Normalize empty strings to null for optional fields.
+  ["release_year", "duration_minutes", "imdb_rating", "tmdb_rating", "poster_url", "backdrop_url", "synopsis"].forEach((f) => {
     if (updates[f] === "") updates[f] = null;
   });
 
