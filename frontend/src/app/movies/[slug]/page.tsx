@@ -5,14 +5,26 @@ import Image from "next/image";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
-  ChevronRight, Download, Bookmark, Info, Layers, Loader2, Play, Share2, TriangleAlert,
+  ChevronRight,
+  Download,
+  Bookmark,
+  Info,
+  Layers,
+  Loader2,
+  Play,
+  Share2,
+  TriangleAlert,
 } from "lucide-react";
 import Header from "@/components/Header";
 import { useAuth } from "@/context/AuthContext";
 import {
-  moviesApi, reviewsApi, watchLaterApi, type ApiMovie, type ApiReview,
+  moviesApi,
+  reviewsApi,
+  watchLaterApi,
+  type ApiMovie,
+  type ApiReview,
 } from "@/lib/endpoints";
-import { ApiError } from "@/lib/api";
+import { ApiError, API_BASE_URL } from "@/lib/api";
 
 export default function MovieDetailsPage() {
   const params = useParams<{ slug: string }>();
@@ -33,7 +45,12 @@ export default function MovieDetailsPage() {
       .then((res) => setMovie(res.data))
       .catch((err) => {
         if (err instanceof ApiError && err.status === 404) setNotFound(true);
-        else setError(err instanceof ApiError ? err.message : "Failed to load this movie.");
+        else
+          setError(
+            err instanceof ApiError
+              ? err.message
+              : "Failed to load this movie.",
+          );
       });
   }, [params?.slug]);
 
@@ -77,7 +94,9 @@ export default function MovieDetailsPage() {
         <Header showSearchBar showBell />
         <div className="flex-1 flex flex-col items-center justify-center gap-4 px-6 text-center">
           <p className="text-2xl font-bold">Movie not found</p>
-          <Link href="/" className="text-primary hover:underline">Back to home</Link>
+          <Link href="/" className="text-primary hover:underline">
+            Back to home
+          </Link>
         </div>
       </div>
     );
@@ -121,14 +140,22 @@ export default function MovieDetailsPage() {
             <div className="relative group">
               <div className="relative w-full aspect-2/3 rounded-2xl overflow-hidden shadow-2xl border border-border bg-muted">
                 {movie.poster_url && (
-                  <Image src={movie.poster_url} alt={movie.title} fill sizes="300px" className="object-cover" />
+                  <Image
+                    src={movie.poster_url}
+                    alt={movie.title}
+                    fill
+                    sizes="300px"
+                    className="object-cover"
+                  />
                 )}
               </div>
             </div>
 
             <div className="flex flex-col justify-center">
               <nav className="flex items-center gap-2 text-xs font-bold text-muted-foreground uppercase tracking-widest mb-4">
-                <Link href="/" className="hover:text-primary transition-colors">Movies</Link>
+                <Link href="/" className="hover:text-primary transition-colors">
+                  Movies
+                </Link>
                 {genre && (
                   <>
                     <ChevronRight className="w-3 h-3" />
@@ -144,20 +171,38 @@ export default function MovieDetailsPage() {
               <div className="flex flex-wrap items-center gap-6 mb-8">
                 {movie.imdb_rating && (
                   <div className="flex items-center gap-2">
-                    <div className="bg-yellow-500 text-black px-2 py-0.5 rounded font-bold text-sm">IMDb</div>
-                    <span className="font-bold">{Number(movie.imdb_rating).toFixed(1)}</span>
+                    <div className="bg-yellow-500 text-black px-2 py-0.5 rounded font-bold text-sm">
+                      IMDb
+                    </div>
+                    <span className="font-bold">
+                      {Number(movie.imdb_rating).toFixed(1)}
+                    </span>
                   </div>
                 )}
                 {movie.avgRating && (
                   <div className="flex items-center gap-2">
-                    <div className="bg-primary text-white px-2 py-0.5 rounded font-bold text-sm">Users</div>
-                    <span className="font-bold">{movie.avgRating} ({movie.ratingCount})</span>
+                    <div className="bg-primary text-white px-2 py-0.5 rounded font-bold text-sm">
+                      Users
+                    </div>
+                    <span className="font-bold">
+                      {movie.avgRating} ({movie.ratingCount})
+                    </span>
                   </div>
                 )}
                 <div className="text-muted-foreground text-sm flex items-center gap-2">
                   {movie.release_year && <span>{movie.release_year}</span>}
-                  {movie.duration_minutes && <><span>•</span><span>{movie.duration_minutes} min</span></>}
-                  {movie.Industry?.name && <><span>•</span><span>{movie.Industry.name}</span></>}
+                  {movie.duration_minutes && (
+                    <>
+                      <span>•</span>
+                      <span>{movie.duration_minutes} min</span>
+                    </>
+                  )}
+                  {movie.Industry?.name && (
+                    <>
+                      <span>•</span>
+                      <span>{movie.Industry.name}</span>
+                    </>
+                  )}
                 </div>
                 {movie.Region?.name && (
                   <div className="bg-muted px-3 py-1 rounded-full text-xs font-medium border border-border">
@@ -176,7 +221,7 @@ export default function MovieDetailsPage() {
                 </button>
                 {movie.downloads && movie.downloads.length > 0 && (
                   <a
-                    href={movie.downloads[0].file_url}
+                    href={`${API_BASE_URL}/downloads/${movie.downloads[0].id}/file`}
                     className="bg-secondary hover:bg-muted text-foreground border border-border px-6 py-4 rounded-xl font-bold flex items-center gap-3 transition-all"
                   >
                     <Download className="w-5 h-5" />
@@ -190,9 +235,16 @@ export default function MovieDetailsPage() {
                     title={user ? "Add to Watch Later" : "Log in to save"}
                     className="w-14 h-14 rounded-xl border border-border bg-secondary flex items-center justify-center hover:bg-muted transition-all group"
                   >
-                    <Bookmark className={`w-5 h-5 transition-colors ${savedToWatchLater ? "text-primary" : "group-hover:text-primary"}`} fill={savedToWatchLater ? "currentColor" : "none"} />
+                    <Bookmark
+                      className={`w-5 h-5 transition-colors ${savedToWatchLater ? "text-primary" : "group-hover:text-primary"}`}
+                      fill={savedToWatchLater ? "currentColor" : "none"}
+                    />
                   </button>
-                  <button type="button" title="Share" className="w-14 h-14 rounded-xl border border-border bg-secondary flex items-center justify-center hover:bg-muted transition-all group">
+                  <button
+                    type="button"
+                    title="Share"
+                    className="w-14 h-14 rounded-xl border border-border bg-secondary flex items-center justify-center hover:bg-muted transition-all group"
+                  >
                     <Share2 className="w-5 h-5 group-hover:text-primary transition-colors" />
                   </button>
                 </div>
@@ -200,9 +252,15 @@ export default function MovieDetailsPage() {
 
               {movie.subtitles && movie.subtitles.length > 0 && (
                 <div className="flex flex-wrap items-center gap-4 p-4 rounded-2xl bg-muted/50 border border-border w-fit">
-                  <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Subtitles:</span>
+                  <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+                    Subtitles:
+                  </span>
                   {movie.subtitles.map((s) => (
-                    <a key={s.id} href={s.file_url} className="flex items-center gap-2 text-sm font-medium hover:text-primary transition-colors">
+                    <a
+                      key={s.id}
+                      href={`${API_BASE_URL}/subtitles/${s.id}/file`}
+                      className="flex items-center gap-2 text-sm font-medium hover:text-primary transition-colors"
+                    >
                       <Download className="w-4 h-4 text-primary" />
                       {s.language}
                     </a>
@@ -218,14 +276,20 @@ export default function MovieDetailsPage() {
             <div className="space-y-12">
               {movie.synopsis && (
                 <div>
-                  <h3 className="text-2xl font-heading font-bold mb-6">Overview</h3>
-                  <p className="text-lg text-muted-foreground leading-relaxed">{movie.synopsis}</p>
+                  <h3 className="text-2xl font-heading font-bold mb-6">
+                    Overview
+                  </h3>
+                  <p className="text-lg text-muted-foreground leading-relaxed">
+                    {movie.synopsis}
+                  </p>
                 </div>
               )}
 
               {movie.cast && movie.cast.length > 0 && (
                 <div>
-                  <h3 className="text-2xl font-heading font-bold mb-8">Top Cast</h3>
+                  <h3 className="text-2xl font-heading font-bold mb-8">
+                    Top Cast
+                  </h3>
                   <div className="flex gap-8 overflow-x-auto pb-6 scrollbar-hide">
                     {movie.cast.map((actor) => (
                       <Link
@@ -234,12 +298,24 @@ export default function MovieDetailsPage() {
                         className="flex-shrink-0 flex flex-col items-center gap-4 group w-24"
                       >
                         <div className="w-20 h-20 rounded-full overflow-hidden border-2 border-transparent group-hover:border-primary transition-all shadow-lg relative bg-muted">
-                          {actor.image && <Image src={actor.image} alt={actor.name} fill sizes="80px" className="object-cover" />}
+                          {actor.image && (
+                            <Image
+                              src={actor.image}
+                              alt={actor.name}
+                              fill
+                              sizes="80px"
+                              className="object-cover"
+                            />
+                          )}
                         </div>
                         <div className="text-center">
-                          <p className="text-sm font-bold truncate w-full">{actor.name}</p>
+                          <p className="text-sm font-bold truncate w-full">
+                            {actor.name}
+                          </p>
                           {actor.MovieCast?.character_name && (
-                            <p className="text-[10px] text-muted-foreground uppercase tracking-tight">{actor.MovieCast.character_name}</p>
+                            <p className="text-[10px] text-muted-foreground uppercase tracking-tight">
+                              {actor.MovieCast.character_name}
+                            </p>
                           )}
                         </div>
                       </Link>
@@ -250,10 +326,15 @@ export default function MovieDetailsPage() {
 
               {movie.trailers && movie.trailers.length > 0 && (
                 <div>
-                  <h3 className="text-2xl font-heading font-bold mb-8">Official Trailer</h3>
+                  <h3 className="text-2xl font-heading font-bold mb-8">
+                    Official Trailer
+                  </h3>
                   <div className="relative aspect-video rounded-3xl overflow-hidden border border-border shadow-2xl bg-black">
                     <iframe
-                      src={movie.trailers[0].youtube_url.replace("watch?v=", "embed/")}
+                      src={movie.trailers[0].youtube_url.replace(
+                        "watch?v=",
+                        "embed/",
+                      )}
                       title={movie.trailers[0].title ?? "Trailer"}
                       className="w-full h-full"
                       allowFullScreen
@@ -270,7 +351,10 @@ export default function MovieDetailsPage() {
                 </h3>
 
                 {user ? (
-                  <form onSubmit={handleSubmitReview} className="flex flex-col gap-3 mb-8">
+                  <form
+                    onSubmit={handleSubmitReview}
+                    className="flex flex-col gap-3 mb-8"
+                  >
                     <textarea
                       value={comment}
                       onChange={(e) => setComment(e.target.value)}
@@ -288,26 +372,35 @@ export default function MovieDetailsPage() {
                   </form>
                 ) : (
                   <p className="text-sm text-muted-foreground mb-8">
-                    <Link href="/auth" className="text-primary hover:underline">Log in</Link> to write a review.
+                    <Link href="/auth" className="text-primary hover:underline">
+                      Log in
+                    </Link>{" "}
+                    to write a review.
                   </p>
                 )}
 
                 <div className="space-y-6">
                   {reviews.map((r) => (
                     <div key={r.id} className="border-b border-border pb-6">
-                      <p className="font-bold text-sm mb-1">{r.User?.name ?? "Anonymous"}</p>
-                      <p className="text-sm text-muted-foreground">{r.comment}</p>
+                      <p className="font-bold text-sm mb-1">
+                        {r.User?.name ?? "Anonymous"}
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        {r.comment}
+                      </p>
                     </div>
                   ))}
                   {reviews.length === 0 && (
-                    <p className="text-sm text-muted-foreground">No reviews yet — be the first!</p>
+                    <p className="text-sm text-muted-foreground">
+                      No reviews yet — be the first!
+                    </p>
                   )}
                 </div>
               </div>
             </div>
 
             <div className="space-y-8">
-              {(movie.directors?.length || movie.producers?.length) ? (
+              {movie.directors?.length || movie.producers?.length ? (
                 <div className="p-6 rounded-2xl bg-card border border-border">
                   <h4 className="font-bold mb-6 flex items-center gap-2">
                     <Layers className="w-5 h-5 text-primary" />
@@ -316,17 +409,25 @@ export default function MovieDetailsPage() {
                   <div className="space-y-6">
                     {movie.directors && movie.directors.length > 0 && (
                       <div>
-                        <p className="text-xs text-muted-foreground uppercase tracking-widest mb-1">Director</p>
+                        <p className="text-xs text-muted-foreground uppercase tracking-widest mb-1">
+                          Director
+                        </p>
                         {movie.directors.map((d) => (
-                          <p key={d.id} className="font-bold">{d.name}</p>
+                          <p key={d.id} className="font-bold">
+                            {d.name}
+                          </p>
                         ))}
                       </div>
                     )}
                     {movie.producers && movie.producers.length > 0 && (
                       <div>
-                        <p className="text-xs text-muted-foreground uppercase tracking-widest mb-1">Producers</p>
+                        <p className="text-xs text-muted-foreground uppercase tracking-widest mb-1">
+                          Producers
+                        </p>
                         {movie.producers.map((p) => (
-                          <p key={p.id} className="font-bold">{p.name}</p>
+                          <p key={p.id} className="font-bold">
+                            {p.name}
+                          </p>
                         ))}
                       </div>
                     )}
@@ -339,7 +440,9 @@ export default function MovieDetailsPage() {
       </main>
 
       <footer className="bg-card border-t border-border px-6 md:px-12 py-8 text-center">
-        <p className="text-xs text-muted-foreground">© 2024 THE HUNDRED. Built for movie lovers.</p>
+        <p className="text-xs text-muted-foreground">
+          © 2024 THE HUNDRED. Built for movie lovers.
+        </p>
       </footer>
     </div>
   );

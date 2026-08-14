@@ -9,7 +9,8 @@
     "dev": "nodemon src/server.js",
     "db:migrate": "node src/scripts/syncDb.js",
     "db:seed": "node src/scripts/seed.js",
-    "make:admin": "node src/scripts/makeAdmin.js"
+    "make:admin": "node src/scripts/makeAdmin.js",
+    "fix:indexes": "node src/scripts/cleanupDuplicateIndexes.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

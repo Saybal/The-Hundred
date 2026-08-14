@@ -101,8 +101,8 @@ export default function HeroSlider() {
           key={m.id}
           className={`absolute inset-0 transition-opacity duration-700 ${i === index ? "opacity-100 z-10" : "opacity-0 z-0"}`}
         >
-          {m.poster_url ? (
-            <Image src={m.poster_url} alt={m.title} fill priority={i === 0} sizes="100vw" className="object-cover" />
+          {m.backdrop_url ? (
+            <Image src={m.backdrop_url} alt={m.title} fill priority={i === 0} sizes="100vw" className="object-cover" />
           ) : (
             <div className="w-full h-full bg-muted" />
           )}
